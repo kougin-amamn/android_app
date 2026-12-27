@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     defaults:
       run:
         working-directory: apps/pocket-mouse
@@ -28,10 +31,9 @@ jobs:
           mkdir -p /tmp/pocketmouse-test
           javac -d /tmp/pocketmouse-test app/src/main/java/jp/phonemouse/app/MouseReport.java tests/MouseReportTest.java
           java -cp /tmp/pocketmouse-test jp.phonemouse.app.MouseReportTest
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
