@@ -1,0 +1,39 @@
+name: Pocket Mouse APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/pocket-mouse/**'
+      - '.github/workflows/pocket-mouse.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/pocket-mouse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Test HID reports
+        run: |
+          mkdir -p /tmp/pocketmouse-test
+          javac -d /tmp/pocketmouse-test app/src/main/java/jp/phonemouse/app/MouseReport.java tests/MouseReportTest.java
+          java -cp /tmp/pocketmouse-test jp.phonemouse.app.MouseReportTest
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocket-mouse-debug
+          path: apps/pocket-mouse/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
